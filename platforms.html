@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Details - AI Platform Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .text-gradient { background: linear-gradient(135deg, #0066ff, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .platform-detail-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .reveal-element { opacity: 0.9; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal-element.revealed { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-gray-900/80 backdrop-blur-md border-b border-gray-800 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-xl font-bold text-gradient">AI Platform Hub</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition-colors">Home</a>
+                    <a href="comparison.html" class="text-gray-300 hover:text-white transition-colors">Compare</a>
+                    <a href="platforms.html" class="text-white">Details</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-12 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center reveal-element">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Platform Details</h1>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Comprehensive information about each AI platform, including features, capabilities, and access details.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Details -->
+    <section class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="platform-details" class="space-y-12">
+                <!-- Platform detail cards will be dynamically generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Matrix -->
+    <section class="py-20 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Feature Comparison Matrix</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Side-by-side comparison of key features across all platforms.
+                </p>
+            </div>
+            <div class="bg-gray-900 rounded-2xl p-8 reveal-element">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-4 px-2 font-semibold">Platform</th>
+                                <th class="text-center py-4 px-2">Category</th>
+                                <th class="text-center py-4 px-2">Popularity</th>
+                                <th class="text-center py-4 px-2">Features</th>
+                                <th class="text-center py-4 px-2">Pricing</th>
+                                <th class="text-center py-4 px-2">Access</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table">
+                            <!-- Table rows will be dynamically generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-gradient text-2xl font-bold mb-4">AI Platform Hub</div>
+            <p class="text-gray-400 mb-4">Your gateway to the world's leading AI chat platforms</p>
+            <p class="text-gray-500 text-sm">© 2025 AI Platform Hub. Built for the AI community.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Platform data (same as main.js)
+        const platforms = [
+            {
+                id: 'lmarena',
+                name: 'LM Arena',
+                description: 'Community-driven platform for comparing LLMs through blind side-by-side evaluations. Users can test different AI models simultaneously and vote on the better responses, contributing to a dynamic leaderboard that ranks models based on real human preferences.',
+                category: 'research',
+                popularity: 95,
+                features: 85,
+                pricing: 100,
+                url: 'https://lmarena.ai/',
+                logo: 'resources/lmarena-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 88,
+                    'Cost Efficiency': 100,
+                    'Feature Richness': 75,
+                    'API Availability': 60,
+                    'Community Support': 95
+                },
+                tags: ['Research', 'Community', 'Comparison', 'Free'],
+                featuresList: ['Side-by-side model comparison', 'Dynamic leaderboard', 'Community voting', 'Anonymous evaluation', 'Multiple model support', 'Real-time ranking updates'],
+                useCases: ['Model evaluation', 'Research comparison', 'Performance benchmarking', 'Community-driven testing'],
+                pricingInfo: 'Free to use for all community members'
+            },
+            {
+                id: 'chatz',
+                name: 'Chat.Z',
+                description: 'Advanced AI chat platform with multi-model support and real-time collaboration features. Designed for teams and individuals who need access to multiple AI models in a unified interface.',
+                category: 'commercial',
+                popularity: 75,
+                features: 90,
+                pricing: 70,
+                url: 'https://chat.z.ai/',
+                logo: 'resources/chathub-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 88,
+                    'Speed': 85,
+                    'Cost Efficiency': 75,
+                    'Feature Richness': 92,
+                    'API Availability': 85,
+                    'Community Support': 70
+                },
+                tags: ['Commercial', 'Multi-Model', 'Collaboration', 'Advanced'],
+                featuresList: ['Multi-model chat interface', 'Real-time collaboration', 'Team workspaces', 'Conversation history', 'API integrations', 'Custom model deployment'],
+                useCases: ['Team collaboration', 'Multi-model testing', 'Business communication', 'AI workflow integration'],
+                pricingInfo: 'Freemium model with premium team features'
+            },
+            {
+                id: 'kimi',
+                name: 'Kimi AI',
+                description: 'Moonshot AI\'s conversational assistant with an exceptional 128K token context window, enabling analysis of entire documents, books, and lengthy conversations in a single session. Features advanced reasoning capabilities and multilingual support.',
+                category: 'commercial',
+                popularity: 85,
+                features: 88,
+                pricing: 80,
+                url: 'https://www.kimi.com/chat',
+                logo: 'resources/kimi-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 90,
+                    'Speed': 82,
+                    'Cost Efficiency': 85,
+                    'Feature Richness': 85,
+                    'API Availability': 80,
+                    'Community Support': 75
+                },
+                tags: ['Long Context', 'Reasoning', 'Chinese', 'Advanced'],
+                featuresList: ['128K token context window', 'Document analysis', 'Multilingual support', 'Advanced reasoning', 'Code generation', 'Mathematical problem solving'],
+                useCases: ['Document analysis', 'Research assistance', 'Content creation', 'Academic writing', 'Code development'],
+                pricingInfo: 'Free tier available with premium features for advanced users'
+            },
+            {
+                id: 'chathub',
+                name: 'ChatHub',
+                description: 'Open-source multi-model AI chat interface allowing simultaneous conversations with different AI systems. Features browser extension support and customizable interface for power users.',
+                category: 'opensource',
+                popularity: 70,
+                features: 80,
+                pricing: 90,
+                url: 'https://app.chathub.gg/',
+                logo: 'resources/chathub-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 82,
+                    'Speed': 88,
+                    'Cost Efficiency': 95,
+                    'Feature Richness': 78,
+                    'API Availability': 85,
+                    'Community Support': 80
+                },
+                tags: ['Open Source', 'Multi-Model', 'Free', 'Browser Extension'],
+                featuresList: ['Multi-model support', 'Browser extension', 'Open source', 'Customizable interface', 'Conversation export', 'Keyboard shortcuts'],
+                useCases: ['Multi-model comparison', 'Browser-integrated AI', 'Open source development', 'Personal productivity'],
+                pricingInfo: 'Completely free and open source'
+            },
+            {
+                id: 'cloudflare',
+                name: 'Cloudflare Workers AI',
+                description: 'Serverless AI inference platform running on Cloudflare\'s global edge network in 200+ cities. Provides access to 50+ open-source models with pay-as-you-use pricing and zero infrastructure management.',
+                category: 'commercial',
+                popularity: 80,
+                features: 85,
+                pricing: 85,
+                url: 'https://developers.cloudflare.com/workers-ai/',
+                logo: 'resources/cloudflare-ai-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 85,
+                    'Speed': 95,
+                    'Cost Efficiency': 90,
+                    'Feature Richness': 80,
+                    'API Availability': 95,
+                    'Community Support': 75
+                },
+                tags: ['Edge Computing', 'Serverless', 'Enterprise', 'Global'],
+                featuresList: ['Global edge network', '50+ AI models', 'Serverless infrastructure', 'Pay-as-you-use pricing', 'Zero cold starts', 'Enterprise security'],
+                useCases: ['Edge AI deployment', 'Global applications', 'Serverless architecture', 'Enterprise AI integration'],
+                pricingInfo: 'Pay-per-use pricing model, no idle costs'
+            },
+            {
+                id: 'nvidia',
+                name: 'NVIDIA Nemotron',
+                description: 'High-performance reasoning models with innovative hybrid Mamba-Transformer architecture. Features controllable "thinking budget" for optimized performance and up to 6x higher throughput than comparable models.',
+                category: 'opensource',
+                popularity: 75,
+                features: 92,
+                pricing: 85,
+                url: 'https://build.nvidia.com/nvidia/nemotron-nano-12b-v2-vl',
+                logo: 'resources/nvidia-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 90,
+                    'Cost Efficiency': 80,
+                    'Feature Richness': 88,
+                    'API Availability': 85,
+                    'Community Support': 70
+                },
+                tags: ['High Performance', 'Reasoning', 'Open Source', 'Enterprise'],
+                featuresList: ['Hybrid Mamba-Transformer architecture', 'Controllable thinking budget', '6x higher throughput', '128K context window', 'Advanced reasoning', 'Open weights'],
+                useCases: ['High-performance computing', 'Enterprise reasoning', 'Research applications', 'Cost-optimized deployment'],
+                pricingInfo: 'Open source with enterprise support options'
+            },
+            {
+                id: 'modelscope',
+                name: 'ModelScope',
+                description: 'Open-source Model-as-a-Service platform with 1000+ models for NLP, CV, speech, and multimodal tasks. Provides flexible, easy-to-use, low-cost model service solutions for developers.',
+                category: 'opensource',
+                popularity: 65,
+                features: 88,
+                pricing: 95,
+                url: 'https://modelscope.cn/',
+                logo: 'resources/chathub-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 80,
+                    'Speed': 75,
+                    'Cost Efficiency': 100,
+                    'Feature Richness': 90,
+                    'API Availability': 85,
+                    'Community Support': 85
+                },
+                tags: ['Open Source', 'Chinese', '1000+ Models', 'Research'],
+                featuresList: ['1000+ open-source models', 'API inference service', 'Multimodal support', 'Chinese language focus', 'Model sharing platform', 'Research collaboration'],
+                useCases: ['Model discovery', 'Research collaboration', 'Chinese AI applications', 'Open source development'],
+                pricingInfo: 'Free access to most models with API usage costs'
+            },
+            {
+                id: 'zenmux',
+                name: 'ZenMux',
+                description: 'AI chat settings and configuration platform for customized AI interactions. Allows users to fine-tune AI behavior, responses, and interface preferences for optimal user experience.',
+                category: 'commercial',
+                popularity: 60,
+                features: 75,
+                pricing: 75,
+                url: 'https://zenmux.ai/settings/chat',
+                logo: 'resources/lmarena-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 78,
+                    'Speed': 82,
+                    'Cost Efficiency': 80,
+                    'Feature Richness': 75,
+                    'API Availability': 70,
+                    'Community Support': 65
+                },
+                tags: ['Configuration', 'Customization', 'Settings', 'Management'],
+                featuresList: ['AI behavior customization', 'Interface preferences', 'Response tuning', 'User profiles', 'Settings management', 'Configuration templates'],
+                useCases: ['AI customization', 'User preference management', 'Interface optimization', 'Personalized AI experience'],
+                pricingInfo: 'Subscription-based pricing with free trial'
+            },
+            {
+                id: 'allenai-tulu',
+                name: 'AllenAI Tulu',
+                description: 'Research-focused AI models from the Allen Institute for AI with emphasis on safety, alignment, and responsible AI development. Part of broader research initiatives in AI safety and ethics.',
+                category: 'research',
+                popularity: 70,
+                features: 82,
+                pricing: 100,
+                url: 'https://allenai.org/tulu',
+                logo: 'resources/lmarena-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 85,
+                    'Speed': 78,
+                    'Cost Efficiency': 100,
+                    'Feature Richness': 80,
+                    'API Availability': 70,
+                    'Community Support': 80
+                },
+                tags: ['Research', 'Safety', 'Open Source', 'Academic'],
+                featuresList: ['Safety-focused design', 'Alignment research', 'Open source models', 'Academic collaboration', 'Ethical AI principles', 'Research publication'],
+                useCases: ['AI safety research', 'Academic studies', 'Ethical AI development', 'Research collaboration'],
+                pricingInfo: 'Free for research and academic use'
+            },
+            {
+                id: 'allenai-playground',
+                name: 'AllenAI Playground',
+                description: 'Interactive platform for experimenting with cutting-edge AI models and research. Provides hands-on access to latest research models and experimental features from Allen Institute for AI.',
+                category: 'research',
+                popularity: 65,
+                features: 85,
+                pricing: 100,
+                url: 'https://playground.allenai.org/',
+                logo: 'resources/lmarena-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 82,
+                    'Speed': 75,
+                    'Cost Efficiency': 100,
+                    'Feature Richness': 85,
+                    'API Availability': 75,
+                    'Community Support': 75
+                },
+                tags: ['Research', 'Experimentation', 'Open Source', 'Interactive'],
+                featuresList: ['Interactive model testing', 'Research model access', 'Experimental features', 'Hands-on learning', 'Research visualization', 'Model comparison tools'],
+                useCases: ['Research experimentation', 'Model testing', 'Academic learning', 'Research visualization'],
+                pricingInfo: 'Free access for research and educational purposes'
+            },
+            {
+                id: 'chatgpt',
+                name: 'OpenAI ChatGPT',
+                description: 'Industry-leading conversational AI with GPT-4 capabilities, multimodal support, and extensive ecosystem of plugins and custom GPTs. The benchmark for modern AI chat platforms with millions of users worldwide.',
+                category: 'commercial',
+                popularity: 100,
+                features: 95,
+                pricing: 70,
+                url: 'https://chat.openai.com/',
+                logo: 'resources/chathub-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 95,
+                    'Speed': 90,
+                    'Cost Efficiency': 70,
+                    'Feature Richness': 95,
+                    'API Availability': 95,
+                    'Community Support': 90
+                },
+                tags: ['Industry Leader', 'GPT-4', 'Commercial', 'Feature Rich'],
+                featuresList: ['GPT-4 integration', 'Plugin ecosystem', 'Custom GPTs', 'Multimodal support', 'Web browsing', 'Code execution', 'DALL-E integration'],
+                useCases: ['General conversation', 'Content creation', 'Programming assistance', 'Creative writing', 'Research', 'Business automation'],
+                pricingInfo: 'Free tier available, ChatGPT Plus at $20/month'
+            },
+            {
+                id: 'claude',
+                name: 'Anthropic Claude',
+                description: 'Advanced AI assistant with focus on safety, ethics, and long-form document analysis. Features constitutional AI design and exceptional performance on complex reasoning tasks while maintaining helpfulness and harmlessness.',
+                category: 'commercial',
+                popularity: 90,
+                features: 90,
+                pricing: 75,
+                url: 'https://claude.ai/',
+                logo: 'resources/claude-logo.png',
+                screenshot: 'resources/ai-interface-mockup.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 85,
+                    'Cost Efficiency': 75,
+                    'Feature Richness': 88,
+                    'API Availability': 90,
+                    'Community Support': 85
+                },
+                tags: ['Safety Focused', 'Long Context', 'Ethical AI', 'Document Analysis'],
+                featuresList: ['Constitutional AI', 'Long context support', 'Document analysis', 'Ethical reasoning', 'Code generation', 'Mathematical problem solving'],
+                useCases: ['Document analysis', 'Research assistance', 'Ethical AI applications', 'Long-form content processing', 'Academic writing'],
+                pricingInfo: 'Free tier with Claude Pro at $20/month'
+            }
+        ];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPlatformDetails();
+            renderComparisonTable();
+            initScrollAnimations();
+        });
+
+        function renderPlatformDetails() {
+            const container = document.getElementById('platform-details');
+            if (!container) return;
+
+            container.innerHTML = platforms.map(platform => `
+                <div class="platform-detail-card rounded-2xl p-8 reveal-element">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="flex items-center mb-6">
+                                <img src="${platform.logo}" alt="${platform.name}" class="w-16 h-16 rounded-xl mr-4" onerror="this.src='resources/chathub-logo.png'">
+                                <div>
+                                    <h2 class="text-2xl font-bold mb-2">${platform.name}</h2>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${platform.tags.map(tag => `
+                                            <span class="text-xs px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full">${tag}</span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-6 leading-relaxed">${platform.description}</p>
+                            
+                            <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-gradient">${platform.popularity}%</div>
+                                    <div class="text-xs text-gray-500">Popularity</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-gradient">${platform.features}%</div>
+                                    <div class="text-xs text-gray-500">Features</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-gradient">${platform.pricing}%</div>
+                                    <div class="text-xs text-gray-500">Value</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button onclick="window.open('${platform.url}', '_blank')" class="flex-1 bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition-colors">
+                                    Access Platform
+                                </button>
+                                <button onclick="window.location.href='comparison.html?platform=${platform.id}'" class="px-6 py-3 border border-gray-600 hover:border-gray-500 rounded-lg font-semibold transition-colors">
+                                    Compare
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <img src="${platform.screenshot}" alt="${platform.name} interface" class="w-full h-64 object-cover rounded-xl mb-6" onerror="this.src='resources/ai-interface-mockup.png'">
+                            
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold mb-3">Key Features</h3>
+                                <ul class="space-y-2">
+                                    ${platform.featuresList.map(feature => `
+                                        <li class="flex items-center text-sm text-gray-300">
+                                            <svg class="w-4 h-4 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            ${feature}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold mb-3">Use Cases</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${platform.useCases.map(useCase => `
+                                        <span class="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded">${useCase}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-800 rounded-lg p-4">
+                                <h3 class="text-sm font-semibold mb-2">Pricing</h3>
+                                <p class="text-sm text-gray-400">${platform.pricingInfo}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderComparisonTable() {
+            const table = document.getElementById('comparison-table');
+            if (!table) return;
+
+            table.innerHTML = platforms.map(platform => `
+                <tr class="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
+                    <td class="py-4 px-2">
+                        <div class="flex items-center">
+                            <img src="${platform.logo}" alt="${platform.name}" class="w-8 h-8 rounded mr-3" onerror="this.src='resources/chathub-logo.png'">
+                            <div>
+                                <div class="font-medium">${platform.name}</div>
+                                <div class="text-xs text-gray-500">${platform.category}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center py-4 px-2">
+                        <span class="text-xs px-2 py-1 rounded ${getCategoryColor(platform.category)}">
+                            ${platform.category.charAt(0).toUpperCase() + platform.category.slice(1)}
+                        </span>
+                    </td>
+                    <td class="text-center py-4 px-2">
+                        <div class="text-sm font-medium">${platform.popularity}%</div>
+                        <div class="w-full bg-gray-700 rounded-full h-1 mt-1">
+                            <div class="bg-blue-500 h-1 rounded-full" style="width: ${platform.popularity}%"></div>
+                        </div>
+                    </td>
+                    <td class="text-center py-4 px-2">
+                        <div class="text-sm font-medium">${platform.features}%</div>
+                        <div class="w-full bg-gray-700 rounded-full h-1 mt-1">
+                            <div class="bg-green-500 h-1 rounded-full" style="width: ${platform.features}%"></div>
+                        </div>
+                    </td>
+                    <td class="text-center py-4 px-2">
+                        <div class="text-sm font-medium">${platform.pricing}%</div>
+                        <div class="w-full bg-gray-700 rounded-full h-1 mt-1">
+                            <div class="bg-yellow-500 h-1 rounded-full" style="width: ${platform.pricing}%"></div>
+                        </div>
+                    </td>
+                    <td class="text-center py-4 px-2">
+                        <button onclick="window.open('${platform.url}', '_blank')" class="text-blue-400 hover:text-blue-300 text-sm font-medium">
+                            Access →
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getCategoryColor(category) {
+            switch (category) {
+                case 'commercial': return 'bg-blue-600/20 text-blue-400';
+                case 'opensource': return 'bg-green-600/20 text-green-400';
+                case 'research': return 'bg-purple-600/20 text-purple-400';
+                default: return 'bg-gray-600/20 text-gray-400';
+            }
+        }
+
+        function initScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            revealElements.forEach(element => {
+                revealObserver.observe(element);
+            });
+        }
+    </script>
+</body>
+</html>

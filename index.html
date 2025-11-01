@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Platform Hub - Compare Leading AI Chat Platforms</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hero-bg { background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); }
+        .text-gradient { background: linear-gradient(135deg, #0066ff, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-8px) rotateX(5deg); box-shadow: 0 20px 40px rgba(0, 102, 255, 0.2); }
+        .platform-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .floating-btn { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
+        .particle-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .content-overlay { position: relative; z-index: 10; }
+        .filter-btn { transition: all 0.2s ease; }
+        .filter-btn.active { background: #0066ff; color: white; }
+        .sort-dropdown { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.1); }
+        .platform-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .reveal-element { opacity: 0.9; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal-element.revealed { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-gray-900 text-white overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-gray-900/80 backdrop-blur-md border-b border-gray-800 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-xl font-bold text-gradient">AI Platform Hub</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#platforms" class="text-gray-300 hover:text-white transition-colors">Platforms</a>
+                    <a href="comparison.html" class="text-gray-300 hover:text-white transition-colors">Compare</a>
+                    <a href="platforms.html" class="text-gray-300 hover:text-white transition-colors">Details</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div id="particle-container" class="particle-bg"></div>
+        <div class="content-overlay max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="mb-8">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    <span class="text-gradient" id="typed-text"></span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-8">
+                    Discover, compare, and access the world's leading AI chat platforms. 
+                    From research models to production-ready solutions, find your perfect AI assistant.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="scrollToPlatforms()" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-lg font-semibold transition-all transform hover:scale-105">
+                        Explore Platforms
+                    </button>
+                    <button onclick="window.location.href='comparison.html'" class="border border-gray-600 hover:border-blue-500 px-8 py-3 rounded-lg font-semibold transition-all">
+                        Compare Features
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gradient" data-count="12">0</div>
+                    <div class="text-gray-400">Platforms</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gradient" data-count="50">0</div>
+                    <div class="text-gray-400">AI Models</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gradient" data-count="180">0</div>
+                    <div class="text-gray-400">Global Cities</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gradient" data-count="24">0</div>
+                    <div class="text-gray-400">Hours Saved</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Comparison Matrix -->
+    <section id="platforms" class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">AI Platform Universe</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Explore the leading AI chat platforms, each offering unique capabilities for different use cases and industries.
+                </p>
+            </div>
+
+            <!-- Filters and Sorting -->
+            <div class="flex flex-wrap items-center justify-between mb-12 reveal-element">
+                <div class="flex flex-wrap gap-3 mb-4 md:mb-0">
+                    <button class="filter-btn active px-4 py-2 rounded-lg bg-gray-800 text-sm font-medium" data-filter="all">
+                        All Platforms
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-800 text-sm font-medium" data-filter="commercial">
+                        Commercial
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-800 text-sm font-medium" data-filter="opensource">
+                        Open Source
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-800 text-sm font-medium" data-filter="research">
+                        Research
+                    </button>
+                </div>
+                <div class="relative">
+                    <select id="sort-select" class="sort-dropdown px-4 py-2 rounded-lg bg-gray-800 text-sm font-medium border border-gray-700">
+                        <option value="name">Sort by Name</option>
+                        <option value="popularity">Sort by Popularity</option>
+                        <option value="features">Sort by Features</option>
+                        <option value="pricing">Sort by Pricing</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Platform Grid -->
+            <div id="platform-grid" class="platform-grid reveal-element">
+                <!-- Platform cards will be dynamically generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Visualization -->
+    <section class="py-20 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Platform Performance</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Compare capabilities across different dimensions to find the right platform for your needs.
+                </p>
+            </div>
+            <div class="bg-gray-900 rounded-2xl p-8 reveal-element">
+                <div id="performance-chart" style="height: 400px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Showcase Carousel -->
+    <section class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="text-4xl font-bold mb-4">Platform Showcase</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Take a visual tour of the leading AI platforms and their interfaces.
+                </p>
+            </div>
+            <div class="splide reveal-element" id="platform-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <!-- Carousel items will be dynamically generated -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Quick Access -->
+    <div class="floating-btn">
+        <button id="quick-access-btn" class="bg-blue-600 hover:bg-blue-700 w-14 h-14 rounded-full shadow-lg transition-all transform hover:scale-110 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+        </button>
+        <div id="quick-access-menu" class="hidden absolute bottom-16 right-0 bg-gray-800 rounded-lg shadow-xl border border-gray-700 w-64 py-2">
+            <!-- Quick access links will be dynamically generated -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-gradient text-2xl font-bold mb-4">AI Platform Hub</div>
+            <p class="text-gray-400 mb-4">Your gateway to the world's leading AI chat platforms</p>
+            <p class="text-gray-500 text-sm">© 2025 AI Platform Hub. Built for the AI community.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

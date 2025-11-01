@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Comparison - AI Platform Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .text-gradient { background: linear-gradient(135deg, #0066ff, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .comparison-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .reveal-element { opacity: 0.9; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal-element.revealed { opacity: 1; transform: translateY(0); }
+        .platform-selector { max-height: 300px; overflow-y-auto; }
+        .chart-container { min-height: 400px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-gray-900/80 backdrop-blur-md border-b border-gray-800 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-xl font-bold text-gradient">AI Platform Hub</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition-colors">Home</a>
+                    <a href="comparison.html" class="text-white">Compare</a>
+                    <a href="platforms.html" class="text-gray-300 hover:text-white transition-colors">Details</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-12 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center reveal-element">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Platform Comparison</h1>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Interactive tools to compare AI platforms across multiple dimensions and find the perfect match for your needs.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Selection -->
+    <section class="py-12 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="comparison-card rounded-2xl p-8 reveal-element">
+                <h2 class="text-2xl font-bold mb-6">Select Platforms to Compare</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Available Platforms</h3>
+                        <div class="platform-selector space-y-2" id="available-platforms">
+                            <!-- Platform checkboxes will be generated here -->
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Selected Platforms (<span id="selected-count">0</span>/6)</h3>
+                        <div id="selected-platforms" class="space-y-2">
+                            <div class="text-gray-500 text-center py-8">Select platforms to start comparing</div>
+                        </div>
+                        <div class="mt-4 flex gap-3">
+                            <button id="compare-btn" onclick="performComparison()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed px-6 py-2 rounded-lg font-semibold transition-colors">
+                                Compare Selected
+                            </button>
+                            <button onclick="clearSelection()" class="border border-gray-600 hover:border-gray-500 px-6 py-2 rounded-lg font-semibold transition-colors">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Results -->
+    <section id="comparison-results" class="py-20 bg-gray-800" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Radar Chart Comparison -->
+            <div class="comparison-card rounded-2xl p-8 mb-12 reveal-element">
+                <h2 class="text-2xl font-bold mb-6">Capability Comparison</h2>
+                <div id="radar-chart" class="chart-container"></div>
+            </div>
+
+            <!-- Feature Matrix -->
+            <div class="comparison-card rounded-2xl p-8 mb-12 reveal-element">
+                <h2 class="text-2xl font-bold mb-6">Feature Matrix</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-4 px-2 font-semibold">Feature</th>
+                                <th id="matrix-headers" class="text-center py-4 px-2">
+                                    <!-- Dynamic headers -->
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="feature-matrix">
+                            <!-- Matrix rows will be generated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="comparison-card rounded-2xl p-8 mb-12 reveal-element">
+                <h2 class="text-2xl font-bold mb-6">Performance Metrics</h2>
+                <div id="performance-metrics" class="grid md:grid-cols-2 gap-8">
+                    <!-- Performance charts will be generated here -->
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="comparison-card rounded-2xl p-8 reveal-element">
+                <h2 class="text-2xl font-bold mb-6">Recommendations</h2>
+                <div id="recommendations" class="space-y-4">
+                    <!-- Recommendations will be generated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-gradient text-2xl font-bold mb-4">AI Platform Hub</div>
+            <p class="text-gray-400 mb-4">Your gateway to the world's leading AI chat platforms</p>
+            <p class="text-gray-500 text-sm">© 2025 AI Platform Hub. Built for the AI community.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Platform data (same as other pages)
+        const platforms = [
+            {
+                id: 'lmarena',
+                name: 'LM Arena',
+                description: 'Community-driven platform for comparing LLMs through blind side-by-side evaluations.',
+                category: 'research',
+                popularity: 95,
+                features: 85,
+                pricing: 100,
+                url: 'https://lmarena.ai/',
+                logo: 'resources/lmarena-logo.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 88,
+                    'Cost Efficiency': 100,
+                    'Feature Richness': 75,
+                    'API Availability': 60,
+                    'Community Support': 95
+                },
+                featuresList: ['Side-by-side model comparison', 'Dynamic leaderboard', 'Community voting', 'Anonymous evaluation'],
+                pricingInfo: 'Free to use for all community members'
+            },
+            {
+                id: 'kimi',
+                name: 'Kimi AI',
+                description: 'Moonshot AI\'s conversational assistant with 128K token context window and advanced reasoning.',
+                category: 'commercial',
+                popularity: 85,
+                features: 88,
+                pricing: 80,
+                url: 'https://www.kimi.com/chat',
+                logo: 'resources/kimi-logo.png',
+                capabilities: {
+                    'Response Quality': 90,
+                    'Speed': 82,
+                    'Cost Efficiency': 85,
+                    'Feature Richness': 85,
+                    'API Availability': 80,
+                    'Community Support': 75
+                },
+                featuresList: ['128K token context window', 'Document analysis', 'Multilingual support', 'Advanced reasoning'],
+                pricingInfo: 'Free tier available with premium features for advanced users'
+            },
+            {
+                id: 'cloudflare',
+                name: 'Cloudflare Workers AI',
+                description: 'Serverless AI inference platform running on Cloudflare\'s global edge network.',
+                category: 'commercial',
+                popularity: 80,
+                features: 85,
+                pricing: 85,
+                url: 'https://developers.cloudflare.com/workers-ai/',
+                logo: 'resources/cloudflare-ai-logo.png',
+                capabilities: {
+                    'Response Quality': 85,
+                    'Speed': 95,
+                    'Cost Efficiency': 90,
+                    'Feature Richness': 80,
+                    'API Availability': 95,
+                    'Community Support': 75
+                },
+                featuresList: ['Global edge network', '50+ AI models', 'Serverless infrastructure', 'Pay-as-you-use pricing'],
+                pricingInfo: 'Pay-per-use pricing model, no idle costs'
+            },
+            {
+                id: 'nvidia',
+                name: 'NVIDIA Nemotron',
+                description: 'High-performance reasoning models with hybrid Mamba-Transformer architecture.',
+                category: 'opensource',
+                popularity: 75,
+                features: 92,
+                pricing: 85,
+                url: 'https://build.nvidia.com/nvidia/nemotron-nano-12b-v2-vl',
+                logo: 'resources/nvidia-logo.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 90,
+                    'Cost Efficiency': 80,
+                    'Feature Richness': 88,
+                    'API Availability': 85,
+                    'Community Support': 70
+                },
+                featuresList: ['Hybrid Mamba-Transformer architecture', 'Controllable thinking budget', '6x higher throughput', '128K context window'],
+                pricingInfo: 'Open source with enterprise support options'
+            },
+            {
+                id: 'chatgpt',
+                name: 'OpenAI ChatGPT',
+                description: 'Industry-leading conversational AI with GPT-4 capabilities and extensive features.',
+                category: 'commercial',
+                popularity: 100,
+                features: 95,
+                pricing: 70,
+                url: 'https://chat.openai.com/',
+                logo: 'resources/chathub-logo.png',
+                capabilities: {
+                    'Response Quality': 95,
+                    'Speed': 90,
+                    'Cost Efficiency': 70,
+                    'Feature Richness': 95,
+                    'API Availability': 95,
+                    'Community Support': 90
+                },
+                featuresList: ['GPT-4 integration', 'Plugin ecosystem', 'Custom GPTs', 'Multimodal support'],
+                pricingInfo: 'Free tier available, ChatGPT Plus at $20/month'
+            },
+            {
+                id: 'claude',
+                name: 'Anthropic Claude',
+                description: 'Advanced AI assistant with focus on safety, ethics, and long-form document analysis.',
+                category: 'commercial',
+                popularity: 90,
+                features: 90,
+                pricing: 75,
+                url: 'https://claude.ai/',
+                logo: 'resources/claude-logo.png',
+                capabilities: {
+                    'Response Quality': 92,
+                    'Speed': 85,
+                    'Cost Efficiency': 75,
+                    'Feature Richness': 88,
+                    'API Availability': 90,
+                    'Community Support': 85
+                },
+                featuresList: ['Constitutional AI', 'Long context support', 'Document analysis', 'Ethical reasoning'],
+                pricingInfo: 'Free tier with Claude Pro at $20/month'
+            }
+        ];
+
+        let selectedPlatforms = [];
+        let comparisonData = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPlatformSelector();
+            initScrollAnimations();
+            
+            // Check for URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const platformId = urlParams.get('platform');
+            if (platformId) {
+                selectPlatform(platformId);
+            }
+        });
+
+        function renderPlatformSelector() {
+            const container = document.getElementById('available-platforms');
+            if (!container) return;
+
+            container.innerHTML = platforms.map(platform => `
+                <label class="flex items-center p-3 rounded-lg hover:bg-gray-700/50 cursor-pointer transition-colors">
+                    <input type="checkbox" 
+                           id="platform-${platform.id}" 
+                           value="${platform.id}" 
+                           onchange="togglePlatformSelection('${platform.id}')"
+                           class="mr-3 w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500">
+                    <img src="${platform.logo}" alt="${platform.name}" class="w-8 h-8 rounded mr-3" onerror="this.src='resources/chathub-logo.png'">
+                    <div class="flex-1">
+                        <div class="font-medium">${platform.name}</div>
+                        <div class="text-xs text-gray-500">${platform.category} • ${platform.popularity}% popularity</div>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        function togglePlatformSelection(platformId) {
+            const checkbox = document.getElementById(`platform-${platformId}`);
+            const platform = platforms.find(p => p.id === platformId);
+            
+            if (!platform) return;
+
+            if (checkbox.checked) {
+                if (selectedPlatforms.length < 6) {
+                    selectedPlatforms.push(platform);
+                } else {
+                    checkbox.checked = false;
+                    alert('You can compare up to 6 platforms at once.');
+                    return;
+                }
+            } else {
+                selectedPlatforms = selectedPlatforms.filter(p => p.id !== platformId);
+            }
+
+            updateSelectedPlatformsDisplay();
+        }
+
+        function selectPlatform(platformId) {
+            const checkbox = document.getElementById(`platform-${platformId}`);
+            if (checkbox && !checkbox.checked) {
+                checkbox.checked = true;
+                togglePlatformSelection(platformId);
+            }
+        }
+
+        function updateSelectedPlatformsDisplay() {
+            const container = document.getElementById('selected-platforms');
+            const countElement = document.getElementById('selected-count');
+            const compareBtn = document.getElementById('compare-btn');
+            
+            if (!container || !countElement || !compareBtn) return;
+
+            countElement.textContent = selectedPlatforms.length;
+            compareBtn.disabled = selectedPlatforms.length < 2;
+
+            if (selectedPlatforms.length === 0) {
+                container.innerHTML = '<div class="text-gray-500 text-center py-8">Select platforms to start comparing</div>';
+            } else {
+                container.innerHTML = selectedPlatforms.map(platform => `
+                    <div class="flex items-center justify-between bg-gray-700/50 rounded-lg p-3">
+                        <div class="flex items-center">
+                            <img src="${platform.logo}" alt="${platform.name}" class="w-6 h-6 rounded mr-3" onerror="this.src='resources/chathub-logo.png'">
+                            <span class="font-medium">${platform.name}</span>
+                        </div>
+                        <button onclick="removePlatform('${platform.id}')" class="text-red-400 hover:text-red-300">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removePlatform(platformId) {
+            const checkbox = document.getElementById(`platform-${platformId}`);
+            if (checkbox) {
+                checkbox.checked = false;
+                togglePlatformSelection(platformId);
+            }
+        }
+
+        function clearSelection() {
+            selectedPlatforms.forEach(platform => {
+                const checkbox = document.getElementById(`platform-${platform.id}`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                }
+            });
+            selectedPlatforms = [];
+            updateSelectedPlatformsDisplay();
+        }
+
+        function performComparison() {
+            if (selectedPlatforms.length < 2) {
+                alert('Please select at least 2 platforms to compare.');
+                return;
+            }
+
+            comparisonData = generateComparisonData(selectedPlatforms);
+            renderComparisonResults();
+            
+            // Show results section
+            const resultsSection = document.getElementById('comparison-results');
+            if (resultsSection) {
+                resultsSection.style.display = 'block';
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function generateComparisonData(platforms) {
+            return {
+                radarData: generateRadarData(platforms),
+                featureMatrix: generateFeatureMatrix(platforms),
+                performanceMetrics: generatePerformanceMetrics(platforms),
+                recommendations: generateRecommendations(platforms)
+            };
+        }
+
+        function generateRadarData(platforms) {
+            const indicators = [
+                { name: 'Response Quality', max: 100 },
+                { name: 'Speed', max: 100 },
+                { name: 'Cost Efficiency', max: 100 },
+                { name: 'Feature Richness', max: 100 },
+                { name: 'API Availability', max: 100 },
+                { name: 'Community Support', max: 100 }
+            ];
+
+            const seriesData = platforms.map(platform => ({
+                name: platform.name,
+                value: [
+                    platform.capabilities['Response Quality'],
+                    platform.capabilities['Speed'],
+                    platform.capabilities['Cost Efficiency'],
+                    platform.capabilities['Feature Richness'],
+                    platform.capabilities['API Availability'],
+                    platform.capabilities['Community Support']
+                ]
+            }));
+
+            return { indicators, seriesData };
+        }
+
+        function generateFeatureMatrix(platforms) {
+            const features = ['Response Quality', 'Speed', 'Cost Efficiency', 'Feature Richness', 'API Availability', 'Community Support'];
+            
+            return features.map(feature => {
+                const row = { feature };
+                platforms.forEach(platform => {
+                    row[platform.name] = platform.capabilities[feature];
+                });
+                return row;
+            });
+        }
+
+        function generatePerformanceMetrics(platforms) {
+            return platforms.map(platform => ({
+                name: platform.name,
+                metrics: {
+                    popularity: platform.popularity,
+                    features: platform.features,
+                    pricing: platform.pricing
+                }
+            }));
+        }
+
+        function generateRecommendations(platforms) {
+            const recommendations = [];
+            
+            // Best overall
+            const bestOverall = platforms.reduce((best, current) => 
+                (current.popularity + current.features + current.pricing) > 
+                (best.popularity + best.features + best.pricing) ? current : best
+            );
+            recommendations.push({
+                type: 'Best Overall',
+                platform: bestOverall.name,
+                reason: 'Highest combined score across popularity, features, and value.'
+            });
+
+            // Best value
+            const bestValue = platforms.reduce((best, current) => 
+                current.pricing > best.pricing ? current : best
+            );
+            recommendations.push({
+                type: 'Best Value',
+                platform: bestValue.name,
+                reason: 'Highest value rating for cost-effectiveness.'
+            });
+
+            // Most features
+            const mostFeatures = platforms.reduce((best, current) => 
+                current.features > best.features ? current : best
+            );
+            recommendations.push({
+                type: 'Most Features',
+                platform: mostFeatures.name,
+                reason: 'Richest feature set and capabilities.'
+            });
+
+            return recommendations;
+        }
+
+        function renderComparisonResults() {
+            if (!comparisonData) return;
+
+            renderRadarChart();
+            renderFeatureMatrix();
+            renderPerformanceMetrics();
+            renderRecommendations();
+        }
+
+        function renderRadarChart() {
+            const chartDom = document.getElementById('radar-chart');
+            if (!chartDom) return;
+
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Platform Capability Comparison',
+                    textStyle: {
+                        color: '#ffffff',
+                        fontSize: 16
+                    }
+                },
+                legend: {
+                    data: selectedPlatforms.map(p => p.name),
+                    textStyle: {
+                        color: '#ffffff'
+                    },
+                    bottom: 20
+                },
+                radar: {
+                    indicator: comparisonData.radarData.indicators,
+                    axisName: {
+                        color: '#ffffff'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#374151'
+                        }
+                    },
+                    splitArea: {
+                        areaStyle: {
+                            color: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.05)']
+                        }
+                    }
+                },
+                series: [{
+                    name: 'Platform Capabilities',
+                    type: 'radar',
+                    data: comparisonData.radarData.seriesData,
+                    emphasis: {
+                        lineStyle: {
+                            width: 3
+                        }
+                    }
+                }],
+                color: ['#0066ff', '#00ccff', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4']
+            };
+
+            myChart.setOption(option);
+        }
+
+        function renderFeatureMatrix() {
+            const headersContainer = document.getElementById('matrix-headers');
+            const matrixContainer = document.getElementById('feature-matrix');
+            
+            if (!headersContainer || !matrixContainer) return;
+
+            // Render headers
+            headersContainer.innerHTML = selectedPlatforms.map(platform => `
+                <th class="text-center py-4 px-2 font-semibold">
+                    <div class="flex flex-col items-center">
+                        <img src="${platform.logo}" alt="${platform.name}" class="w-6 h-6 rounded mb-1" onerror="this.src='resources/chathub-logo.png'">
+                        <span class="text-xs">${platform.name}</span>
+                    </div>
+                </th>
+            `).join('');
+
+            // Render matrix rows
+            matrixContainer.innerHTML = comparisonData.featureMatrix.map(row => `
+                <tr class="border-b border-gray-700">
+                    <td class="py-3 px-2 font-medium">${row.feature}</td>
+                    ${selectedPlatforms.map(platform => `
+                        <td class="text-center py-3 px-2">
+                            <div class="text-sm font-medium">${row[platform.name]}%</div>
+                            <div class="w-full bg-gray-700 rounded-full h-1 mt-1">
+                                <div class="bg-blue-500 h-1 rounded-full" style="width: ${row[platform.name]}%"></div>
+                            </div>
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function renderPerformanceMetrics() {
+            const container = document.getElementById('performance-metrics');
+            if (!container) return;
+
+            const metrics = ['popularity', 'features', 'pricing'];
+            const metricNames = { popularity: 'Popularity', features: 'Features', pricing: 'Value' };
+            const colors = { popularity: '#0066ff', features: '#00ccff', pricing: '#4ecdc4' };
+
+            container.innerHTML = metrics.map(metric => `
+                <div class="bg-gray-900 rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">${metricNames[metric]}</h3>
+                    <div id="chart-${metric}" style="height: 300px;"></div>
+                </div>
+            `).join('');
+
+            // Render individual charts
+            metrics.forEach(metric => {
+                const chartDom = document.getElementById(`chart-${metric}`);
+                if (!chartDom) return;
+
+                const myChart = echarts.init(chartDom);
+                
+                const option = {
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c}%'
+                    },
+                    series: [{
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        data: selectedPlatforms.map(platform => ({
+                            name: platform.name,
+                            value: platform[metric]
+                        })),
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        },
+                        label: {
+                            color: '#ffffff'
+                        }
+                    }],
+                    color: [colors[metric], '#00ccff', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4']
+                };
+
+                myChart.setOption(option);
+            });
+        }
+
+        function renderRecommendations() {
+            const container = document.getElementById('recommendations');
+            if (!container || !comparisonData) return;
+
+            container.innerHTML = comparisonData.recommendations.map(rec => `
+                <div class="bg-gray-900 rounded-lg p-6">
+                    <div class="flex items-center mb-3">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
+                        <h3 class="text-lg font-semibold">${rec.type}</h3>
+                    </div>
+                    <p class="text-gray-300 mb-2"><strong>${rec.platform}</strong></p>
+                    <p class="text-sm text-gray-400">${rec.reason}</p>
+                </div>
+            `).join('');
+        }
+
+        function initScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            revealElements.forEach(element => {
+                revealObserver.observe(element);
+            });
+        }
+    </script>
+</body>
+</html>
